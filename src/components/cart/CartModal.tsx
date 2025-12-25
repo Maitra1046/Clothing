@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { X, Minus, Plus, ShoppingBag } from 'lucide-react';
 import {
@@ -14,6 +14,7 @@ import { formatCurrency } from '@/utils/currency';
 export const CartModal = () => {
   const { cartItems, isCartOpen, closeCart, removeFromCart, updateQuantity } = useCart();
   const { isAdmin, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   // Don't render cart modal for admin users
   if (isAdmin) {
@@ -25,6 +26,15 @@ export const CartModal = () => {
   }, 0);
   const shipping = subtotal >= 250 ? 0 : 15;
   const total = subtotal + shipping;
+
+  const handleCheckout = () => {
+    closeCart(); // Close the modal first
+    if (isAuthenticated) {
+      navigate('/checkout');
+    } else {
+      navigate('/login');
+    }
+  };
 
   return (
     <Dialog open={isCartOpen} onOpenChange={closeCart}>
@@ -144,23 +154,12 @@ export const CartModal = () => {
                 >
                   View Cart
                 </Link>
-                {isAuthenticated ? (
-                  <Link
-                    to="/checkout"
-                    onClick={closeCart}
-                    className="flex-1 inline-flex items-center justify-center py-2.5 bg-primary text-primary-foreground text-sm tracking-wider hover:bg-brown/90 transition-all duration-300"
-                  >
-                    Checkout
-                  </Link>
-                ) : (
-                  <Link
-                    to="/login"
-                    onClick={closeCart}
-                    className="flex-1 inline-flex items-center justify-center py-2.5 bg-primary text-primary-foreground text-sm tracking-wider hover:bg-brown/90 transition-all duration-300"
-                  >
-                    Login to Checkout
-                  </Link>
-                )}
+                <button
+                  onClick={handleCheckout}
+                  className="flex-1 inline-flex items-center justify-center py-2.5 bg-primary text-primary-foreground text-sm tracking-wider hover:bg-brown/90 transition-all duration-300"
+                >
+                  Checkout
+                </button>
               </div>
             </div>
           </>

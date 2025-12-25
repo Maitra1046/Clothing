@@ -26,11 +26,14 @@ const convertLegacyProduct = (legacy: LegacyProduct): Product => ({
 
 export class ProductService {
   private static readonly STORAGE_KEY = 'beenas_products';
+  private static readonly COLLECTIONS_STORAGE_KEY = 'beenas_collections';
   private static products: Product[] = [];
+  private static collections: Collection[] = [];
 
-  // Initialize products from localStorage or legacy data
+  // Initialize products and collections from localStorage or default data
   static {
     this.loadProducts();
+    this.loadCollections();
   }
 
   private static loadProducts(): void {
@@ -65,50 +68,88 @@ export class ProductService {
     }
   }
 
-  private static collections: Collection[] = [
-    {
-      id: 'spring-2024',
-      name: 'Spring 2024',
-      description: 'Fresh and vibrant pieces for the new season',
-      createdAt: new Date(),
-      updatedAt: new Date()
-    },
-    {
-      id: 'summer-elegance',
-      name: 'Summer Elegance',
-      description: 'Sophisticated summer styles',
-      createdAt: new Date(),
-      updatedAt: new Date()
-    },
-    {
-      id: 'autumn-classics',
-      name: 'Autumn Classics',
-      description: 'Timeless pieces for fall',
-      createdAt: new Date(),
-      updatedAt: new Date()
-    },
-    {
-      id: 'winter-luxury',
-      name: 'Winter Luxury',
-      description: 'Luxurious winter collection',
-      createdAt: new Date(),
-      updatedAt: new Date()
-    },
-    {
-      id: 'dresses',
-      name: 'Dresses',
-      description: 'Elegant dresses for every occasion',
-      createdAt: new Date(),
-      updatedAt: new Date()
-    },
-    {
-      id: 'tops',
-      name: 'Tops',
-      description: 'Stylish tops and blouses',
-      createdAt: new Date(),
-      updatedAt: new Date()
+  private static loadCollections(): void {
+    try {
+      const stored = localStorage.getItem(this.COLLECTIONS_STORAGE_KEY);
+      if (stored) {
+        const parsedCollections = JSON.parse(stored);
+        // Convert date strings back to Date objects
+        this.collections = parsedCollections.map((c: any) => ({
+          ...c,
+          createdAt: new Date(c.createdAt),
+          updatedAt: new Date(c.updatedAt)
+        }));
+      } else {
+        // Initialize with default collections if no stored data
+        this.collections = [
+          {
+            id: 'spring-2024',
+            name: 'Spring 2024',
+            description: 'Fresh and vibrant pieces for the new season',
+            createdAt: new Date(),
+            updatedAt: new Date()
+          },
+          {
+            id: 'summer-elegance',
+            name: 'Summer Elegance',
+            description: 'Sophisticated summer styles',
+            createdAt: new Date(),
+            updatedAt: new Date()
+          },
+          {
+            id: 'autumn-classics',
+            name: 'Autumn Classics',
+            description: 'Timeless pieces for fall',
+            createdAt: new Date(),
+            updatedAt: new Date()
+          },
+          {
+            id: 'winter-luxury',
+            name: 'Winter Luxury',
+            description: 'Luxurious winter collection',
+            createdAt: new Date(),
+            updatedAt: new Date()
+          },
+          {
+            id: 'dresses',
+            name: 'Dresses',
+            description: 'Elegant dresses for every occasion',
+            createdAt: new Date(),
+            updatedAt: new Date()
+          },
+          {
+            id: 'tops',
+            name: 'Tops',
+            description: 'Stylish tops and blouses',
+            createdAt: new Date(),
+            updatedAt: new Date()
+          }
+        ];
+        this.saveCollections();
+      }
+    } catch (error) {
+      console.error('Error loading collections from localStorage:', error);
+      // Fallback to default collections
+      this.collections = [
+        {
+          id: 'spring-2024',
+          name: 'Spring 2024',
+          description: 'Fresh and vibrant pieces for the new season',
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+      ];
+      this.saveCollections();
     }
-  ];
+  }
+
+  private static saveCollections(): void {
+    try {
+      localStorage.setItem(this.COLLECTIONS_STORAGE_KEY, JSON.stringify(this.collections));
+    } catch (error) {
+      console.error('Error saving collections to localStorage:', error);
+    }
+  }
 
   // Product Management
   static getAllProducts(): Product[] {
@@ -212,6 +253,7 @@ export class ProductService {
     };
 
     this.collections.push(newCollection);
+    this.saveCollections();
     return newCollection;
   }
 
@@ -227,6 +269,7 @@ export class ProductService {
       updatedAt: new Date()
     };
 
+    this.saveCollections();
     return true;
   }
 
@@ -243,6 +286,8 @@ export class ProductService {
     });
 
     this.collections.splice(index, 1);
+    this.saveProducts(); // Save products since we updated them
+    this.saveCollections();
     return true;
   }
 
