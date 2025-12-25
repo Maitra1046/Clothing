@@ -13,7 +13,7 @@ import { formatCurrency } from '@/utils/currency';
 
 export const CartModal = () => {
   const { cartItems, isCartOpen, closeCart, removeFromCart, updateQuantity } = useCart();
-  const { isAdmin } = useAuth();
+  const { isAdmin, isAuthenticated } = useAuth();
 
   // Don't render cart modal for admin users
   if (isAdmin) {
@@ -144,13 +144,23 @@ export const CartModal = () => {
                 >
                   View Cart
                 </Link>
-                <Link
-                  to="/checkout"
-                  onClick={closeCart}
-                  className="flex-1 inline-flex items-center justify-center py-2.5 bg-primary text-primary-foreground text-sm tracking-wider hover:bg-brown/90 transition-all duration-300"
-                >
-                  Checkout
-                </Link>
+                {isAuthenticated ? (
+                  <Link
+                    to="/checkout"
+                    onClick={closeCart}
+                    className="flex-1 inline-flex items-center justify-center py-2.5 bg-primary text-primary-foreground text-sm tracking-wider hover:bg-brown/90 transition-all duration-300"
+                  >
+                    Checkout
+                  </Link>
+                ) : (
+                  <Link
+                    to="/login"
+                    onClick={closeCart}
+                    className="flex-1 inline-flex items-center justify-center py-2.5 bg-primary text-primary-foreground text-sm tracking-wider hover:bg-brown/90 transition-all duration-300"
+                  >
+                    Login to Checkout
+                  </Link>
+                )}
               </div>
             </div>
           </>

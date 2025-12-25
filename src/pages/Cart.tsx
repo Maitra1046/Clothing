@@ -11,7 +11,7 @@ import { formatCurrency } from '@/utils/currency';
 
 const Cart = () => {
   const { cartItems, removeFromCart, updateQuantity } = useCart();
-  const { isAdmin } = useAuth();
+  const { isAdmin, isAuthenticated } = useAuth();
 
   // Scroll to top when component mounts
   useScrollToTop();
@@ -181,12 +181,21 @@ const Cart = () => {
                 </div>
               </div>
 
-              <Link
-                to="/checkout"
-                className="mt-6 w-full inline-flex items-center justify-center py-4 bg-primary text-primary-foreground text-sm tracking-wider hover:bg-brown/90 transition-all duration-300"
-              >
-                Proceed to Checkout
-              </Link>
+              {isAuthenticated ? (
+                <Link
+                  to="/checkout"
+                  className="mt-6 w-full inline-flex items-center justify-center py-4 bg-primary text-primary-foreground text-sm tracking-wider hover:bg-brown/90 transition-all duration-300"
+                >
+                  Proceed to Checkout
+                </Link>
+              ) : (
+                <Link
+                  to="/login"
+                  className="mt-6 w-full inline-flex items-center justify-center py-4 bg-primary text-primary-foreground text-sm tracking-wider hover:bg-brown/90 transition-all duration-300"
+                >
+                  Login to Checkout
+                </Link>
+              )}
 
               <p className="mt-4 text-xs text-muted-foreground text-center">
                 Secure checkout powered by Stripe

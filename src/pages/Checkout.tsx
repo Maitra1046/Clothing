@@ -24,7 +24,7 @@ const Checkout = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const { cartItems, cartItemCount, clearCart } = useCart();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isAuthenticated } = useAuth();
 
   // Scroll to top when component mounts
   useScrollToTop();
@@ -32,6 +32,11 @@ const Checkout = () => {
   // Redirect admin users to admin dashboard
   if (isAdmin) {
     return <Navigate to="/admin" replace />;
+  }
+
+  // Redirect unauthenticated users to login page
+  if (!isAuthenticated || !user) {
+    return <Navigate to="/login" replace />;
   }
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedItemForDetails, setSelectedItemForDetails] = useState<CartItem | null>(null);
