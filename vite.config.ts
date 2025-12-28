@@ -15,4 +15,24 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Vendor libraries
+          vendor: ['react', 'react-dom'],
+          router: ['react-router-dom'],
+          ui: ['framer-motion', 'lucide-react'],
+          // Admin-specific code
+          admin: [
+            './src/pages/AdminDashboard.tsx',
+            './src/components/admin/ProductManagement.tsx',
+            './src/components/admin/OrdersTable.tsx',
+            './src/components/admin/CollectionManager.tsx'
+          ],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 1000, // Set reasonable limit
+  },
 }));
