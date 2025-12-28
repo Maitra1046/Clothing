@@ -7,6 +7,8 @@ import { ImageFolder } from '@/data/imageFolders';
 import { getStaggeredItem } from '@/lib/animations';
 import { formatCurrency } from '@/utils/currency';
 import { useWishlist } from '@/context/WishlistContext';
+import { useInViewportCenter } from '@/hooks/useIntersectionObserver';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { cn } from '@/lib/utils';
 
 interface ImageGalleryCardProps {
@@ -21,6 +23,10 @@ export const ImageGalleryCard = ({ folder, index = 0, onOpenSlideshow, onOpenPro
   const [isHovering, setIsHovering] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
+  
+  // Mobile auto-slideshow functionality
+  const { elementRef, isIntersecting } = useInViewportCenter();
+  const isMobile = useIsMobile();
 
   const isWishlisted = isInWishlist(folder.id);
 
@@ -43,18 +49,23 @@ export const ImageGalleryCard = ({ folder, index = 0, onOpenSlideshow, onOpenPro
     }
   };
 
-  // Auto-cycle through images on hover (smooth and slightly faster)
+  // Auto-slideshow logic for both hover (desktop) and viewport center (mobile)
   useEffect(() => {
-    if (isHovering && folder.images.length > 1) {
+    const shouldAutoSlide = (isMobile && isIntersecting) || (!isMobile && isHovering);
+    
+    if (shouldAutoSlide && folder.images.length > 1) {
       intervalRef.current = setInterval(() => {
         setCurrentImageIndex((prev) => (prev + 1) % folder.images.length);
-      }, 1300); // Change image every 1.3 seconds
+      }, isMobile ? 2000 : 1300); // Slower on mobile for better UX
     } else {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
       }
-      setCurrentImageIndex(0); // Reset to first image when not hovering
+      // Reset to first image when not auto-sliding
+      if (!shouldAutoSlide) {
+        setCurrentImageIndex(0);
+      }
     }
 
     return () => {
@@ -62,12 +73,13 @@ export const ImageGalleryCard = ({ folder, index = 0, onOpenSlideshow, onOpenPro
         clearInterval(intervalRef.current);
       }
     };
-  }, [isHovering, folder.images.length]);
+  }, [isHovering, isIntersecting, isMobile, folder.images.length]);
 
   return (
     <motion.div
       {...getStaggeredItem(index)}
       className="group"
+      ref={elementRef}
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
     >
@@ -89,8 +101,8 @@ export const ImageGalleryCard = ({ folder, index = 0, onOpenSlideshow, onOpenPro
             />
           ))}
 
-          {/* Image Indicators (show on hover) */}
-          {isHovering && folder.images.length > 1 && (
+          {/* Image Indicators - Show on hover (desktop) or when in viewport (mobile) */}
+          {((isMobile && isIntersecting) || (!isMobile && isHovering)) && folder.images.length > 1 && (
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
               {folder.images.map((_, imgIndex) => (
                 <span
