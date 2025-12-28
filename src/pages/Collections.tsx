@@ -7,10 +7,14 @@ import { Collection, Product } from '@/types/product';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/utils/currency';
+import { useScrollToTop } from '@/hooks/useScrollToTop';
 
 const Collections = () => {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+
+  // Scroll to top when component mounts
+  useScrollToTop();
 
   useEffect(() => {
     const allCollections = ProductService.getAllCollections();

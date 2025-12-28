@@ -9,6 +9,7 @@ import { ProductCard } from '@/components/product/ProductCard';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/utils/currency';
+import { useScrollToTop } from '@/hooks/useScrollToTop';
 import { fadeInUp, scaleIn } from '@/lib/animations';
 import { cn } from '@/lib/utils';
 
@@ -25,6 +26,9 @@ const CollectionDetail = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [sortBy, setSortBy] = useState('newest');
   const [sortOpen, setSortOpen] = useState(false);
+
+  // Scroll to top when component mounts
+  useScrollToTop();
 
   useEffect(() => {
     if (collectionId) {
